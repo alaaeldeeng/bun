@@ -5,7 +5,6 @@
 
 namespace JSC {
 class JSGlobalObject;
-class VM;
 }
 
 namespace Bun {

@@ -2,8 +2,6 @@ import { expect, test } from "bun:test";
 import { bunEnv, bunExe, tempDir } from "harness";
 
 test("worker_threads inspector Profiler.stop returns profile in worker", async () => {
-  // Worker + profiler under ASAN is slow
-  Bun.unsafe.gcAggressionLevel(0);
   using dir = tempDir("issue-28472", {
     "index.cjs": `
 const { Worker, isMainThread, parentPort } = require('worker_threads');
@@ -62,4 +60,4 @@ if (isMainThread) {
   expect(stdout).toContain("WORKER_RESULT:ok");
   expect(stdout).toContain("MAIN_RESULT:ok");
   expect(exitCode).toBe(0);
-});
+}, 15_000);
