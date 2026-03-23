@@ -1,4 +1,4 @@
-import { test, expect } from "bun:test";
+import { expect, test } from "bun:test";
 
 test("ReadableStream.text() on blob-backed stream after body consumed does not crash", async () => {
   const response = Response.json({ hello: "world" });
