@@ -583,15 +583,13 @@ for (let doClone of [true, false]) {
   });
 }
 
-test("ReadableStream.text() on blob-backed stream after body consumed does not crash", async () => {
+test("body.text() after response.text() returns empty string", async () => {
   const response = Response.json({ hello: "world" });
   const body = response.body!;
 
-  // Consume via Body mixin which drains the blob store
   const text = await response.text();
   expect(text).toBe('{"hello":"world"}');
 
-  // Calling text() on the stream after store is consumed should not crash
   const text2 = await body.text();
   expect(text2).toBe("");
 });
