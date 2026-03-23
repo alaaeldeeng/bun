@@ -416,6 +416,11 @@ public:
     double INSPECT_MAX_BYTES = 50;
     bool isInsideErrorPrepareStackTraceCallback = false;
 
+    // Per-VM CPU profiler state (must not be process-global since workers have their own VM)
+    double m_profilingStartTime = 0.0;
+    int m_cpuSamplingInterval = 1000;
+    bool m_isCPUProfilerRunning = false;
+
     template<typename T>
     using LazyPropertyOfGlobalObject = LazyProperty<JSGlobalObject, T>;
 
