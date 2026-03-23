@@ -38,6 +38,11 @@ if (responseBytes !== 4) {
   throw new Error(`REPRL handshake failed: expected 4 bytes, got ${responseBytes}`);
 }
 
+// Pin the transpiler before the loop so fuzz inputs cannot monkey-patch
+// Bun.Transpiler or transformSync between iterations.
+const transpiler = new Bun.Transpiler({ target: "bun" });
+const transpile = transpiler.transformSync.bind(transpiler);
+
 // Main REPRL loop
 while (true) {
   // Read command
@@ -72,8 +77,16 @@ while (true) {
   // Execute script
   let exit_code = 0;
   try {
+    // Transpile to lower `using` declarations before eval.
+    // JSC's bytecode generator has a bug where a function with `using` and
+    // a return as its last statement can produce a DFG graph where a catch
+    // root block has predecessors, causing a validation crash.
+    let code = script;
+    try {
+      code = transpile(script);
+    } catch {}
     // Use indirect eval to execute in global scope
-    (0, eval)(script);
+    (0, eval)(code);
   } catch (_e) {
     // Print uncaught exception like workerd does
     console.log(`uncaught:${_e}`);

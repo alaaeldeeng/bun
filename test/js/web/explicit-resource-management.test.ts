@@ -144,3 +144,29 @@ test("await using syntax works and doesnt collide with user symbols", async () =
     }
   }
 });
+
+test("using with return as last statement in function body", () => {
+  // Regression guard: a JSC bytecode generator bug causes a DFG crash when a
+  // function with native `using` has `return` as its last statement. Bun's
+  // transpiler lowers `using` to try-finally before JSC sees it, so this test
+  // validates the transpiled semantics rather than the JSC crash path directly.
+  let disposed = false;
+  function f(val: number) {
+    using x = {
+      [Symbol.dispose]() {
+        disposed = true;
+      },
+    };
+    return val + 1;
+  }
+
+  expect(f(41)).toBe(42);
+  expect(disposed).toBe(true);
+
+  // Call enough times to trigger JIT tiers
+  for (let i = 0; i < 1000; i++) {
+    disposed = false;
+    expect(f(i)).toBe(i + 1);
+    expect(disposed).toBe(true);
+  }
+});
