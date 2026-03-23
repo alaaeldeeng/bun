@@ -587,11 +587,13 @@ test("ReadableStream.text() on blob-backed stream after body consumed does not c
   const response = Response.json({ hello: "world" });
   const body = response.body!;
 
-  // First call consumes the blob store via the fast path
-  const text = await body.text();
-  expect(text).toBe('{"hello":"world"}');
+  // Read via a reader to consume the blob store
+  const reader = body.getReader();
+  const { value } = await reader.read();
+  expect(new TextDecoder().decode(value)).toBe('{"hello":"world"}');
+  reader.releaseLock();
 
-  // Second call should not crash - store is already consumed
-  const text2 = await body.text();
-  expect(text2).toBe("");
+  // Calling text() after store is consumed should not crash
+  const text = await body.text();
+  expect(text).toBe("");
 });
