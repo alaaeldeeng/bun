@@ -306,7 +306,7 @@ extern "C" bool ReadableStream__tee(JSC::EncodedJSValue possibleReadableStream, 
 
     MarkedArgumentBuffer arguments;
     arguments.append(readableStream);
-    arguments.append(JSC::jsBoolean(true));
+    arguments.append(JSC::jsBoolean(false));
     ASSERT(!arguments.hasOverflowed());
     auto returnedValue = invokeReadableStreamFunction(lexicalGlobalObject, privateName, JSC::jsUndefined(), arguments);
     RETURN_IF_EXCEPTION(scope, false);
